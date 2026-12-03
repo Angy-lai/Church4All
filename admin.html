@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040c1a">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Portal | Church4All Zimbabwe</title>
+  <link rel="icon" type="image/jpeg" href="images/favicon.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Church4All Zimbabwe Home">
+      <img class="brand-logo" src="images/New%20logo.jpg" alt="Church4All Zimbabwe">
+    </a>
+
+    <div class="admin-header-actions">
+      <span class="admin-user-pill hidden" id="admin-user-pill">Admin</span>
+      <button class="bell-button hidden" id="notification-bell-btn" type="button" aria-label="View birthday alerts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="bell-badge hidden" id="bell-badge">0</span>
+      </button>
+      <a class="admin-btn-outline" href="index.html">Public Site ↗</a>
+      <button class="admin-btn-outline hidden" id="sign-out-btn" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Admin Login View -->
+    <section class="admin-login-section" id="login-view">
+      <div class="admin-login-card">
+        <p class="eyebrow eyebrow-light"><span class="gold-dot"></span> Restricted Access</p>
+        <h1>Admin Portal</h1>
+        <p class="admin-login-subtitle">
+          Sign in with your Church4All administrator account to manage member records, RSVPs, and birthday notifications.
+        </p>
+
+        <form class="connect-form" id="admin-login-form">
+          <label for="login-email">Administrator Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="admin@church4all.org" required>
+
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="password-toggle" id="toggle-password-btn" type="button">Show</button>
+          </div>
+
+          <button class="button button-gold" id="login-submit-btn" type="submit">Sign In to Portal</button>
+          <div class="admin-error-box hidden" id="login-error" role="alert"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Admin Dashboard -->
+    <section class="admin-shell hidden" id="dashboard-view">
+      <div class="admin-top-bar">
+        <div>
+          <p class="eyebrow"><span class="gold-dot"></span> Church4All Administration</p>
+          <h1>Records &amp; Birthday Center</h1>
+        </div>
+        <div class="admin-top-actions">
+          <button class="btn-sm btn-gold" id="open-add-member-btn" type="button">+ Add Member Record</button>
+          <button class="btn-sm btn-primary" id="run-bday-check-btn" type="button">Send Birthday Alerts</button>
+          <button class="btn-sm btn-ghost" id="enable-browser-notif-btn" type="button">Enable Browser Alerts</button>
+          <button class="btn-sm btn-ghost" id="refresh-data-btn" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-label">Total Records</div>
+          <div class="kpi-value" id="kpi-members">0</div>
+          <div class="kpi-sub" id="kpi-members-sub">Loading directory...</div>
+        </article>
+        <article class="kpi-card kpi-card-highlight">
+          <div class="kpi-label">Birthdays Today</div>
+          <div class="kpi-value" id="kpi-bday-today">0</div>
+          <div class="kpi-sub" id="kpi-today-date">Harare Time (CAT)</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Next 7 Days</div>
+          <div class="kpi-value" id="kpi-bday-week">0</div>
+          <div class="kpi-sub">Upcoming celebrations</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">New RSVPs</div>
+          <div class="kpi-value" id="kpi-rsvps-new">0</div>
+          <div class="kpi-sub" id="kpi-rsvps-total">Awaiting follow-up</div>
+        </article>
+      </div>
+
+      <!-- Today's Birthdays Spotlight -->
+      <div class="today-birthday-banner hidden" id="today-birthday-banner">
+        <h2>🎉 Celebrating Today</h2>
+        <div class="today-birthday-list" id="today-birthday-list"></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs" role="tablist">
+        <button class="admin-tab is-active" type="button" role="tab" aria-selected="true" data-tab="birthdays">
+          🎂 Birthdays &amp; Alerts <span class="tab-count" id="tab-count-alerts">0</span>
+        </button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="members">
+          👥 Members Directory <span class="tab-count" id="tab-count-members">0</span>
+        </button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="rsvps">
+          📩 Website RSVPs <span class="tab-count" id="tab-count-rsvps">0</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Birthdays & Alerts -->
+      <div class="admin-panel" id="panel-birthdays">
+        <div class="split-grid">
+          <div>
+            <div class="panel-toolbar">
+              <h2 class="sub-heading" style="margin:0;">Upcoming Birthdays</h2>
+              <select class="admin-select" id="upcoming-days-select" aria-label="Upcoming days window">
+                <option value="7">Next 7 days</option>
+                <option value="30" selected>Next 30 days</option>
+                <option value="90">Next 90 days</option>
+                <option value="365">Full year (365 days)</option>
+              </select>
+            </div>
+            <div id="upcoming-birthdays-container"></div>
+          </div>
+
+          <div>
+            <div class="panel-toolbar">
+              <h2 class="sub-heading" style="margin:0;">Notification Log</h2>
+              <button class="btn-sm btn-ghost" id="mark-all-read-btn" type="button">Mark All Read</button>
+            </div>
+            <div id="notifications-log-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Members Directory -->
+      <div class="admin-panel hidden" id="panel-members">
+        <div class="panel-toolbar">
+          <div class="filter-group">
+            <input class="admin-input" id="member-search-input" type="search" placeholder="Search name, phone, area, notes...">
+            <select class="admin-select" id="member-status-filter" aria-label="Filter by membership status">
+              <option value="all">All Statuses</option>
+              <option value="member">Member</option>
+              <option value="visitor">Visitor</option>
+              <option value="volunteer">Volunteer</option>
+              <option value="leader">Leader</option>
+            </select>
+            <select class="admin-select" id="member-dept-filter" aria-label="Filter by department">
+              <option value="all">All Ministries</option>
+              <option value="General">General</option>
+              <option value="Church for Kids">Church for Kids</option>
+              <option value="Church for Teens">Church for Teens</option>
+              <option value="Church for Young Adults">Church for Young Adults</option>
+              <option value="Church for Men">Church for Men</option>
+              <option value="Women's Fellowship">Women's Fellowship</option>
+              <option value="Cell Ministry">Cell Ministry</option>
+              <option value="Volunteers">Volunteers</option>
+              <option value="Leadership">Leadership</option>
+            </select>
+            <select class="admin-select" id="member-month-filter" aria-label="Filter by birth month">
+              <option value="0">All Birth Months</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="row-actions">
+            <button class="btn-sm btn-ghost" id="export-csv-btn" type="button">Export CSV</button>
+            <button class="btn-sm btn-gold" id="add-member-table-btn" type="button">+ Add Member</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Birthday</th>
+                <th>Phone / Email</th>
+                <th>Area &amp; Ministry</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="members-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Website RSVPs -->
+      <div class="admin-panel hidden" id="panel-rsvps">
+        <div class="panel-toolbar">
+          <h2 class="sub-heading" style="margin:0;">Plan Your Visit / Connect Submissions</h2>
+          <select class="admin-select" id="rsvp-status-filter" aria-label="Filter RSVPs by status">
+            <option value="all">All Submissions</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="attended">Attended</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Submitted</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Choice &amp; Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rsvps-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Member Modal -->
+  <dialog class="admin-modal" id="member-modal" aria-labelledby="member-modal-title">
+    <div class="modal-header">
+      <h2 id="member-modal-title">Add Member Record</h2>
+      <button class="modal-close" id="close-member-modal-btn" type="button" aria-label="Close modal">×</button>
+    </div>
+    <form class="modal-form" id="member-form">
+      <input type="hidden" id="member-id">
+
+      <div class="modal-field">
+        <label for="m-full-name">Full Name *</label>
+        <input id="m-full-name" type="text" required>
+      </div>
+
+      <div class="modal-field">
+        <label for="m-phone">Phone / WhatsApp *</label>
+        <input id="m-phone" type="tel" placeholder="+263 77..." required>
+      </div>
+
+      <div class="modal-field">
+        <label for="m-dob">Date of Birth</label>
+        <input id="m-dob" type="date">
+      </div>
+
+      <div class="modal-field">
+        <label for="m-email">Email Address</label>
+        <input id="m-email" type="email" placeholder="member@example.com">
+      </div>
+
+      <div class="modal-field">
+        <label for="m-city">City / Area</label>
+        <input id="m-city" type="text" placeholder="Harare">
+      </div>
+
+      <div class="modal-field">
+        <label for="m-dept">Ministry / Department</label>
+        <select id="m-dept">
+          <option value="General">General</option>
+          <option value="Church for Kids">Church for Kids</option>
+          <option value="Church for Teens">Church for Teens</option>
+          <option value="Church for Young Adults">Church for Young Adults</option>
+          <option value="Church for Men">Church for Men</option>
+          <option value="Women's Fellowship">Women's Fellowship</option>
+          <option value="Cell Ministry">Cell Ministry</option>
+          <option value="Volunteers">Volunteers</option>
+          <option value="Leadership">Leadership</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label for="m-status">Membership Status</label>
+        <select id="m-status">
+          <option value="member">Member</option>
+          <option value="visitor">Visitor</option>
+          <option value="volunteer">Volunteer</option>
+          <option value="leader">Leader</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label for="m-referral">How They Joined / Referral</label>
+        <input id="m-referral" type="text" placeholder="Sunday Service, Friend, etc.">
+      </div>
+
+      <div class="modal-field full-span">
+        <label for="m-notes">Notes / Prayer Requests</label>
+        <textarea id="m-notes" rows="3"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-sm btn-ghost" id="cancel-member-modal-btn" type="button">Cancel</button>
+        <button class="btn-sm btn-gold" id="save-member-btn" type="submit">Save Record</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-banner hidden" id="toast-banner" role="status" aria-live="polite"></div>
+</body>
+</html>

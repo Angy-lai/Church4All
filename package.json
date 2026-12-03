@@ -1,0 +1,9 @@
+{
+  "name": "church4all-zimbabwe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Church4All Zimbabwe website with serverless Supabase backend, admin portal, and birthday notifications.",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

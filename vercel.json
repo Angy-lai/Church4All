@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "backend/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/backend/(.*)", "destination": "/404" },
+    { "source": "/supabase/(.*)", "destination": "/404" },
+    { "source": "/netlify/(.*)", "destination": "/404" }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron-birthdays",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

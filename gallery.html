@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#040c1a">
   <meta name="description" content="Explore life at Church4All Zimbabwe through photos of our church family, worship, and fellowship.">
   <title>Our Gallery | Church4All Zimbabwe</title>
-  <link rel="icon" type="image/jpeg" href="images/New%20logo.jpg">
+  <link rel="icon" type="image/jpeg" href="images/favicon.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
@@ -58,52 +58,49 @@
       </div>
 
       <div class="gallery-grid">
-        <figure class="gallery-card gallery-card-featured">
+        <button class="gallery-card gallery-card-featured" type="button" aria-label="View photo: Church4All congregation gathered in worship">
           <img src="images/IMG-20261124-WA0009.jpg" alt="Church4All congregation gathered in worship" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church4All pastor leading a moment of prayer">
           <img src="images/IMG-20261124-WA0010.jpg" alt="Church4All pastor leading a moment of prayer" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church members worshipping together">
           <img src="images/IMG-20261124-WA0011.jpg" alt="Church members worshipping together" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church members seated together during fellowship">
           <img src="images/IMG-20261124-WA0012.jpg" alt="Church members seated together during fellowship" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Family worshipping together at Church4All">
           <img src="images/IMG-20261124-WA0013.jpg" alt="Family worshipping together at Church4All" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card gallery-card-featured">
+        </button>
+        <button class="gallery-card gallery-card-featured" type="button" aria-label="View photo: Church members enjoying a time of fellowship">
           <img src="images/IMG-20261124-WA0014.jpg" alt="Church members enjoying a time of fellowship" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church4All members celebrating together">
           <img src="images/IMG-20261124-WA0015.jpg" alt="Church4All members celebrating together" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church4All young people at a gathering">
           <img src="images/IMG-20261124-WA0016.jpg" alt="Church4All young people at a gathering" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church4All community gathered for an event">
           <img src="images/IMG-20261124-WA0017.jpg" alt="Church4All community gathered for an event" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church4All pastor worshipping with the congregation">
           <img src="images/IMG-20261124-WA0018.jpg" alt="Church4All pastor worshipping with the congregation" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
-        <figure class="gallery-card">
+        </button>
+        <button class="gallery-card" type="button" aria-label="View photo: Church4All members sharing fellowship">
           <img src="images/IMG-20261124-WA0019.jpg" alt="Church4All members sharing fellowship" loading="lazy">
-          <figcaption><span class="gallery-caption-label"></span><span class="gallery-caption-space"></span></figcaption>
-        </figure>
+        </button>
       </div>
     </section>
+
+    <dialog class="gallery-viewer" aria-label="Photo viewer">
+      <button class="gallery-viewer-close" type="button" aria-label="Close photo viewer">×</button>
+      <button class="gallery-viewer-previous" type="button" aria-label="Previous photo">‹</button>
+      <img class="gallery-viewer-image" src="" alt="">
+      <button class="gallery-viewer-next" type="button" aria-label="Next photo">›</button>
+      <p class="gallery-viewer-count" aria-live="polite"></p>
+    </dialog>
 
     <section class="departments-section section-pad" id="departments">
       <div class="section-heading">
@@ -179,7 +176,10 @@
 
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> Church4All Zimbabwe. All rights reserved. Ephesians 4:4.</span>
-      <a href="join.html">All Are Welcome — Join Us ↗</a>
+      <span style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+        <a href="join.html">All Are Welcome — Join Us ↗</a>
+        <a href="admin.html">Admin Portal ↗</a>
+      </span>
     </div>
   </footer>
 </body>

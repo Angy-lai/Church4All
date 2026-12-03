@@ -27,41 +27,157 @@ document.querySelectorAll("[data-year]").forEach((year) => {
 // Interactive RSVP Form Handler
 const connectForm = document.querySelector("[data-connect-form]");
 if (connectForm) {
-  connectForm.addEventListener("submit", (event) => {
+  connectForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const nameInput = document.getElementById("full-name");
+    const dateOfBirthInput = document.getElementById("date-of-birth");
+    const cityAreaInput = document.getElementById("city-area");
     const phoneInput = document.getElementById("phone-number");
+    const emailInput = document.getElementById("email-address");
     const serviceSelect = document.getElementById("service-choice");
+    const referralSourceInput = document.getElementById("referral-source");
     const notesInput = document.getElementById("notes");
+    const submitButton = connectForm.querySelector('button[type="submit"]');
     const note = document.querySelector("[data-form-note]");
 
     const attendeeName = nameInput ? nameInput.value.trim() : "Friend";
-    const serviceText = serviceSelect && serviceSelect.options[serviceSelect.selectedIndex] ? serviceSelect.options[serviceSelect.selectedIndex].text : "Upcoming Service";
+    const dateOfBirth = dateOfBirthInput ? dateOfBirthInput.value : "";
+    const cityArea = cityAreaInput ? cityAreaInput.value.trim() : "";
+    const emailText = emailInput ? emailInput.value.trim() : "";
+    const serviceValue = serviceSelect ? serviceSelect.value : "";
+    const serviceText =
+      serviceSelect && serviceSelect.options[serviceSelect.selectedIndex]
+        ? serviceSelect.options[serviceSelect.selectedIndex].text
+        : "Upcoming Service";
     const phoneText = phoneInput ? phoneInput.value.trim() : "";
+    const referralSource = referralSourceInput ? referralSourceInput.value.trim() : "";
     const notesText = notesInput ? notesInput.value.trim() : "";
 
     // Build WhatsApp pre-filled message
     let waMessage = `Hello Church4All Zimbabwe! My name is ${attendeeName}. I would like to RSVP for ${serviceText}.`;
-    if (phoneText) {
-      waMessage += ` My phone is ${phoneText}.`;
-    }
-    if (notesText) {
-      waMessage += ` Notes: ${notesText}`;
-    }
+    if (phoneText) waMessage += ` My phone is ${phoneText}.`;
+    if (dateOfBirth) waMessage += ` My date of birth is ${dateOfBirth}.`;
+    if (cityArea) waMessage += ` I am from ${cityArea}.`;
+    if (referralSource) waMessage += ` I heard about Church4All through ${referralSource}.`;
+    if (notesText) waMessage += ` Notes: ${notesText}`;
     const waUrl = `https://wa.me/263773494539?text=${encodeURIComponent(waMessage)}`;
 
-    if (note) {
-      note.innerHTML = `
-        <span style="color: #fed976; font-weight: 700; display: block; font-size: 13px; margin-bottom: 6px;">
-          ✓ Thank you, ${attendeeName}! Your RSVP has been received.
-        </span>
-        We look forward to welcoming you at Barclays House!
-        <a href="${waUrl}" target="_blank" rel="noreferrer" style="display: inline-block; margin-top: 10px; color: #25d366; font-weight: 700; border-bottom: 1px solid #25d366;">
-          Tap here to also send your confirmation directly to WhatsApp ↗
-        </a>
-      `;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Saving...";
     }
 
-    connectForm.reset();
+    let savedToDatabase = false;
+    let errorMessage = "";
+
+    try {
+      const response = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: attendeeName,
+          dateOfBirth: dateOfBirth || null,
+          cityArea: cityArea || null,
+          phone: phoneText,
+          email: emailText || null,
+          referralSource: referralSource || null,
+          service: serviceValue,
+          notes: notesText || null,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || "Could not save your RSVP right now.");
+      }
+      savedToDatabase = true;
+    } catch (err) {
+      errorMessage = err && err.message ? err.message : "Could not connect to server.";
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Confirm";
+      }
+    }
+
+    if (note) {
+      note.textContent = "";
+
+      const statusHeading = document.createElement("span");
+      statusHeading.style.cssText =
+        "color: #fed976; font-weight: 700; display: block; font-size: 13px; margin-bottom: 6px;";
+
+      if (savedToDatabase) {
+        statusHeading.textContent = `✓ Thank you, ${attendeeName}! Your RSVP has been saved for the Pastor.`;
+      } else {
+        statusHeading.textContent = `Thank you, ${attendeeName}! (${errorMessage}) Please tap WhatsApp below to send your confirmation directly.`;
+      }
+
+      const subText = document.createTextNode(
+        "We look forward to welcoming you at Barclays House! "
+      );
+
+      const waLink = document.createElement("a");
+      waLink.href = waUrl;
+      waLink.target = "_blank";
+      waLink.rel = "noreferrer";
+      waLink.style.cssText =
+        "display: inline-block; margin-top: 10px; color: #25d366; font-weight: 700; border-bottom: 1px solid #25d366;";
+      waLink.textContent = "Tap here to also send your confirmation directly to WhatsApp ↗";
+
+      note.appendChild(statusHeading);
+      note.appendChild(subText);
+      note.appendChild(document.createElement("br"));
+      note.appendChild(waLink);
+    }
+
+    if (savedToDatabase) {
+      connectForm.reset();
+    }
+  });
+}
+
+// Gallery photo viewer
+const galleryCards = Array.from(document.querySelectorAll(".gallery-card"));
+const galleryViewer = document.querySelector(".gallery-viewer");
+if (galleryCards.length && galleryViewer instanceof HTMLDialogElement) {
+  const viewerImage = galleryViewer.querySelector(".gallery-viewer-image");
+  const viewerCount = galleryViewer.querySelector(".gallery-viewer-count");
+  const closeButton = galleryViewer.querySelector(".gallery-viewer-close");
+  const previousButton = galleryViewer.querySelector(".gallery-viewer-previous");
+  const nextButton = galleryViewer.querySelector(".gallery-viewer-next");
+  let currentPhoto = 0;
+
+  const showPhoto = (index) => {
+    currentPhoto = (index + galleryCards.length) % galleryCards.length;
+    const photo = galleryCards[currentPhoto].querySelector("img");
+    viewerImage.src = photo.src;
+    viewerImage.alt = photo.alt;
+    viewerCount.textContent = `${currentPhoto + 1} of ${galleryCards.length}`;
+  };
+
+  galleryCards.forEach((card, index) => {
+    card.addEventListener("click", () => {
+      showPhoto(index);
+      galleryViewer.showModal();
+      closeButton.focus();
+    });
+  });
+
+  closeButton.addEventListener("click", () => galleryViewer.close());
+  previousButton.addEventListener("click", () => showPhoto(currentPhoto - 1));
+  nextButton.addEventListener("click", () => showPhoto(currentPhoto + 1));
+  galleryViewer.addEventListener("click", (event) => {
+    if (event.target === galleryViewer) {
+      galleryViewer.close();
+    }
+  });
+  galleryViewer.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showPhoto(currentPhoto - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showPhoto(currentPhoto + 1);
+    }
   });
 }
