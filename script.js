@@ -60,7 +60,7 @@ if (connectForm) {
     if (cityArea) waMessage += ` I am from ${cityArea}.`;
     if (referralSource) waMessage += ` I heard about Church4All through ${referralSource}.`;
     if (notesText) waMessage += ` Notes: ${notesText}`;
-    const waUrl = `https://wa.me/263773494539?text=${encodeURIComponent(waMessage)}`;
+    const waUrl = `https://wa.me/263771339020?text=${encodeURIComponent(waMessage)}`;
 
     if (submitButton) {
       submitButton.disabled = true;
@@ -109,7 +109,9 @@ if (connectForm) {
       if (savedToDatabase) {
         statusHeading.textContent = `✓ Thank you, ${attendeeName}! Your RSVP has been saved for the Pastor.`;
       } else {
-        statusHeading.textContent = `Thank you, ${attendeeName}! (${errorMessage}) Please tap WhatsApp below to send your confirmation directly.`;
+        statusHeading.textContent =
+          `Your RSVP could not be saved, ${attendeeName}. Please try again later or send your confirmation using WhatsApp below.`;
+        console.error("RSVP submission failed:", errorMessage);
       }
 
       const subText = document.createTextNode(

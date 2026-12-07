@@ -79,17 +79,23 @@ async function restRequest(
 ) {
   const config = assertSupabaseConfig();
   const apiKey = useServiceRole ? config.supabaseServiceRoleKey : config.supabaseAnonKey;
-  const authBearer = useServiceRole ? config.supabaseServiceRoleKey : userToken;
+  const authBearer = useServiceRole
+    ? config.supabaseServiceRoleKey.startsWith("sb_")
+      ? null
+      : config.supabaseServiceRoleKey
+    : userToken;
 
-  if (!authBearer) {
+  if (!useServiceRole && !authBearer) {
     throw new HttpError(401, "Missing authentication token for database query.");
   }
 
   const headers = {
     apikey: apiKey,
-    Authorization: `Bearer ${authBearer}`,
     "Content-Type": "application/json",
   };
+  if (authBearer) {
+    headers.Authorization = `Bearer ${authBearer}`;
+  }
   if (prefer) {
     headers.Prefer = prefer;
   }
