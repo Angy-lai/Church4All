@@ -60,7 +60,7 @@ if (connectForm) {
     if (cityArea) waMessage += ` I am from ${cityArea}.`;
     if (referralSource) waMessage += ` I heard about Church4All through ${referralSource}.`;
     if (notesText) waMessage += ` Notes: ${notesText}`;
-    const waUrl = `https://wa.me/263717812337?text=${encodeURIComponent(waMessage)}`;
+    const waUrl = `https://wa.me/263771339020?text=${encodeURIComponent(waMessage)}`;
 
     if (submitButton) {
       submitButton.disabled = true;

@@ -2,13 +2,26 @@
 
 function getEnv(name, fallback = "") {
   const value = process.env[name];
-  return typeof value === "string" ? value.trim() : fallback;
+  if (typeof value !== "string") return fallback;
+  let cleaned = value.trim();
+  if (
+    cleaned.length >= 2 &&
+    ((cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+      (cleaned.startsWith("'") && cleaned.endsWith("'")))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  return cleaned;
+}
+
+function cleanApiKey(value) {
+  return value.replace(/^Bearer\s+/i, "").trim();
 }
 
 function getConfig() {
   const supabaseUrl = getEnv("SUPABASE_URL").replace(/\/+$/, "");
-  const supabaseAnonKey = getEnv("SUPABASE_ANON_KEY");
-  const supabaseServiceRoleKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const supabaseAnonKey = cleanApiKey(getEnv("SUPABASE_ANON_KEY"));
+  const supabaseServiceRoleKey = cleanApiKey(getEnv("SUPABASE_SERVICE_ROLE_KEY"));
 
   return {
     supabaseUrl,
@@ -31,6 +44,13 @@ function assertSupabaseConfig(config = getConfig()) {
   if (missing.length > 0) {
     const error = new Error(
       `Server configuration incomplete. Missing environment variables: ${missing.join(", ")}`
+    );
+    error.status = 500;
+    throw error;
+  }
+  if (config.supabaseServiceRoleKey.startsWith("sb_publishable_")) {
+    const error = new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is set to a publishable key (sb_publishable_...). Replace it with your Supabase secret (sb_secret_...) or legacy service_role key."
     );
     error.status = 500;
     throw error;
