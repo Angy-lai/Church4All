@@ -138,6 +138,110 @@ if (connectForm) {
   });
 }
 
+// Event Registration Form Handler
+const eventRegistrationForm = document.querySelector("[data-event-registration-form]");
+if (eventRegistrationForm) {
+  const urlEventName = new URLSearchParams(window.location.search).get("event");
+  if (urlEventName && urlEventName.trim()) {
+    const cleanEvent = urlEventName.trim();
+    eventRegistrationForm.dataset.eventName = cleanEvent;
+    const eventTitleEl = document.querySelector("[data-event-title]");
+    if (eventTitleEl) {
+      eventTitleEl.textContent = cleanEvent;
+    }
+  }
+
+  eventRegistrationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const nameInput = document.getElementById("event-full-name");
+    const emailInput = document.getElementById("event-email");
+    const phoneInput = document.getElementById("event-phone");
+    const submitButton = eventRegistrationForm.querySelector('button[type="submit"]');
+    const note = document.querySelector("[data-event-form-note]");
+
+    const eventName =
+      eventRegistrationForm.dataset.eventName || "The Mystery of Marriage — Church4All";
+    const fullName = nameInput ? nameInput.value.trim() : "";
+    const email = emailInput ? emailInput.value.trim() : "";
+    const phone = phoneInput ? phoneInput.value.trim() : "";
+
+    const waMessage = `Hello Church4All Zimbabwe! My name is ${fullName}. I would like to register for ${eventName}. Email: ${email}. Phone: ${phone}.`;
+    const waUrl = `https://wa.me/263771339020?text=${encodeURIComponent(waMessage)}`;
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Registering...";
+    }
+
+    let savedToDatabase = false;
+    let errorMessage = "";
+
+    try {
+      const response = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: fullName,
+          email,
+          phone,
+          eventName,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || "Could not complete your registration right now.");
+      }
+      savedToDatabase = true;
+    } catch (err) {
+      errorMessage = err && err.message ? err.message : "Could not connect to server.";
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Register Now";
+      }
+    }
+
+    if (note) {
+      note.textContent = "";
+
+      const statusHeading = document.createElement("span");
+      statusHeading.style.cssText =
+        "color: #fed976; font-weight: 700; display: block; font-size: 13px; margin-bottom: 6px;";
+
+      if (savedToDatabase) {
+        statusHeading.textContent = `✓ Thank you, ${fullName}! You are registered for ${eventName}.`;
+      } else {
+        statusHeading.textContent =
+          errorMessage && errorMessage !== "Could not connect to server."
+            ? `${errorMessage} You can also send your registration via WhatsApp below.`
+            : `Your registration could not be saved right now, ${fullName}. Please try again or send your details via WhatsApp below.`;
+        console.error("Event registration failed:", errorMessage);
+      }
+
+      const subText = document.createTextNode(
+        "We look forward to seeing you at Barclays House! "
+      );
+
+      const waLink = document.createElement("a");
+      waLink.href = waUrl;
+      waLink.target = "_blank";
+      waLink.rel = "noreferrer";
+      waLink.style.cssText =
+        "display: inline-block; margin-top: 10px; color: #25d366; font-weight: 700; border-bottom: 1px solid #25d366;";
+      waLink.textContent = "Tap here to also confirm via WhatsApp ↗";
+
+      note.appendChild(statusHeading);
+      note.appendChild(subText);
+      note.appendChild(document.createElement("br"));
+      note.appendChild(waLink);
+    }
+
+    if (savedToDatabase) {
+      eventRegistrationForm.reset();
+    }
+  });
+}
+
 // Gallery photo viewer
 const galleryCards = Array.from(document.querySelectorAll(".gallery-card"));
 const galleryViewer = document.querySelector(".gallery-viewer");

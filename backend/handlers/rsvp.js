@@ -24,14 +24,24 @@ async function handleRsvp(req) {
 
   const body = parseJsonBody(req);
 
+  const eventName = cleanString(body.eventName, 180);
   const fullName = cleanRequiredString(body.name || body.fullName, "Full Name", 2, 150);
   const phone = cleanPhone(body.phone);
   const dateOfBirth = cleanDate(body.dateOfBirth || body["date-of-birth"], "Date of Birth");
   const cityArea = cleanString(body.cityArea || body["city-area"], 120);
   const email = cleanEmail(body.email);
   const referralSource = cleanString(body.referralSource || body["referral-source"], 150);
-  const serviceChoice = cleanString(body.service || body.serviceChoice, 30);
-  const notes = cleanString(body.notes, 2000);
+  const serviceChoice = cleanString(body.service || body.serviceChoice, 30) || (eventName ? "rsvp" : null);
+  const rawNotes = cleanString(body.notes, 1800);
+  const notes = eventName
+    ? rawNotes
+      ? `Event Registration: ${eventName} | ${rawNotes}`
+      : `Event Registration: ${eventName}`
+    : rawNotes;
+
+  if (eventName && !email) {
+    throw new HttpError(400, "Email address is required for event registration.");
+  }
 
   if (!serviceChoice || !ALLOWED_SERVICES.has(serviceChoice)) {
     throw new HttpError(400, "Please select a valid service or event option.");
@@ -106,7 +116,9 @@ async function handleRsvp(req) {
   const saved = Array.isArray(insertedRsvps) ? insertedRsvps[0] : null;
   return json(201, {
     ok: true,
-    message: "Your RSVP has been saved.",
+    message: eventName
+      ? `Your registration for ${eventName} has been saved.`
+      : "Your RSVP has been saved.",
     rsvpId: saved ? saved.id : null,
     memberId,
   });

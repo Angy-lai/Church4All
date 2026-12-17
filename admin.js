@@ -388,6 +388,11 @@
     tbody.innerHTML = state.rsvps
       .map((r) => {
         const created = r.created_at ? String(r.created_at).slice(0, 10) : "—";
+        const isEventRegistration =
+          typeof r.notes === "string" && r.notes.startsWith("Event Registration: ");
+        const choiceLabel = isEventRegistration
+          ? "Event Registration"
+          : formatServiceChoice(r.service_choice);
         const digits = String(r.phone || "").replace(/[^\d]/g, "");
         const waReply = digits
           ? `https://wa.me/${digits}?text=${encodeURIComponent(
@@ -408,7 +413,7 @@
               ${r.email ? `<div style="font-size:12px;color:#6b7280;">${escapeHtml(r.email)}</div>` : ""}
             </td>
             <td>
-              <strong>${escapeHtml(formatServiceChoice(r.service_choice))}</strong>
+              <strong>${escapeHtml(choiceLabel)}</strong>
               ${r.referral_source ? `<div style="font-size:12px;color:#6b7280;">Referral: ${escapeHtml(r.referral_source)}</div>` : ""}
               ${r.notes ? `<div style="font-size:12px;color:#6b7280;max-width:260px;">${escapeHtml(r.notes)}</div>` : ""}
             </td>
