@@ -154,6 +154,7 @@ if (eventRegistrationForm) {
   eventRegistrationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const nameInput = document.getElementById("event-full-name");
+    const dateOfBirthInput = document.getElementById("event-date-of-birth");
     const emailInput = document.getElementById("event-email");
     const phoneInput = document.getElementById("event-phone");
     const submitButton = eventRegistrationForm.querySelector('button[type="submit"]');
@@ -162,10 +163,12 @@ if (eventRegistrationForm) {
     const eventName =
       eventRegistrationForm.dataset.eventName || "The Mystery of Marriage — Church4All";
     const fullName = nameInput ? nameInput.value.trim() : "";
+    const dateOfBirth = dateOfBirthInput ? dateOfBirthInput.value : "";
     const email = emailInput ? emailInput.value.trim() : "";
     const phone = phoneInput ? phoneInput.value.trim() : "";
 
-    const waMessage = `Hello Church4All Zimbabwe! My name is ${fullName}. I would like to register for ${eventName}. Email: ${email}. Phone: ${phone}.`;
+    const dateOfBirthMessage = dateOfBirth ? ` Date of Birth: ${dateOfBirth}.` : "";
+    const waMessage = `Hello Church4All Zimbabwe! My name is ${fullName}. I would like to register for ${eventName}.${dateOfBirthMessage} Email: ${email}. Phone: ${phone}.`;
     const waUrl = `https://wa.me/263771339020?text=${encodeURIComponent(waMessage)}`;
 
     if (submitButton) {
@@ -182,6 +185,7 @@ if (eventRegistrationForm) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: fullName,
+          dateOfBirth,
           email,
           phone,
           eventName,

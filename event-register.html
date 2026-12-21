@@ -40,9 +40,6 @@
   <main id="main">
     <section class="join-form-band event-register-band">
       <div class="form-intro">
-        <a class="text-link text-link-light event-back-link" href="events.html">
-          <span aria-hidden="true">←</span> Back to Events
-        </a>
         <p class="eyebrow eyebrow-light" style="justify-content: center;"><span class="gold-dot"></span> Event Registration</p>
         <h1 class="event-register-title" data-event-title>The Mystery of Marriage-Church4Women</h1>
         <p class="event-register-subtitle">
@@ -55,6 +52,9 @@
           <form class="connect-form" data-event-registration-form data-event-name="The Mystery of Marriage — Church4All">
             <label for="event-full-name">Full Name</label>
             <input id="event-full-name" name="name" type="text" autocomplete="name" placeholder="Enter your full name" required minlength="2">
+
+            <label for="event-date-of-birth">Date of Birth</label>
+            <input id="event-date-of-birth" name="dateOfBirth" type="date" autocomplete="bday">
 
             <label for="event-email">Email Address</label>
             <input id="event-email" name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required>
@@ -128,7 +128,7 @@
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> Church4All Zimbabwe. All rights reserved. Ephesians 4:4.</span>
       <span style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
-        <a href="join.html">All Are Welcome — Join Us ↗</a>
+
         <a href="admin.html">Admin Portal ↗</a>
       </span>
     </div>

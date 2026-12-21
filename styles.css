@@ -1609,24 +1609,37 @@ h1 em, h2 em {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 34px;
-  border-radius: 18px;
+  padding: 24px 30px;
+  border-radius: 16px;
   background: var(--white);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--gold);
-  box-shadow: 0 10px 28px rgba(8, 26, 56, 0.06);
+  border-left: 3px solid var(--navy);
+  box-shadow: 0 8px 22px rgba(8, 26, 56, 0.05);
   transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 .event-row:hover {
   transform: translateY(-2px);
-  border-color: var(--gold);
-  box-shadow: 0 14px 34px rgba(8, 26, 56, 0.1);
+  border-color: rgba(8, 26, 56, 0.28);
+  box-shadow: 0 12px 28px rgba(8, 26, 56, 0.09);
 }
 .event-row-info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
+}
+.event-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  color: var(--navy);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
 }
 .event-row-info h3 {
   margin: 0;
@@ -1643,12 +1656,26 @@ h1 em, h2 em {
 .event-row-action {
   flex: 0 0 auto;
 }
+.event-register-btn {
+  min-height: 36px;
+  padding: 0 16px;
+  gap: 8px;
+  width: auto;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--white);
+  background: var(--navy);
+  border-color: var(--navy);
+  box-shadow: 0 3px 10px rgba(8, 26, 56, 0.16);
+}
+.event-register-btn:hover {
+  background: var(--navy-light);
+  border-color: var(--navy-light);
+  box-shadow: 0 5px 14px rgba(8, 26, 56, 0.24);
+}
 
 .event-register-band {
   padding-top: 132px;
-}
-.event-back-link {
-  margin-bottom: 24px;
 }
 .event-register-title {
   margin: 0 0 14px;
@@ -1817,13 +1844,10 @@ h1 em, h2 em {
   .event-row {
     flex-direction: column;
     align-items: flex-start;
-    padding: 24px 22px;
+    padding: 22px 20px;
   }
   .event-row-action {
-    width: 100%;
-  }
-  .event-row-action .button {
-    width: 100%;
+    width: auto;
   }
   .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
