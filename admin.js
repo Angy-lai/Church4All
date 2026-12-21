@@ -8,6 +8,8 @@
     session: null,
     members: [],
     rsvps: [],
+    eventRegistrations: [],
+    knownEvents: [],
     birthdays: {
       todayYmd: "",
       today: [],
@@ -161,6 +163,7 @@
     document.getElementById("panel-birthdays").classList.toggle("hidden", tabName !== "birthdays");
     document.getElementById("panel-members").classList.toggle("hidden", tabName !== "members");
     document.getElementById("panel-rsvps").classList.toggle("hidden", tabName !== "rsvps");
+    document.getElementById("panel-events").classList.toggle("hidden", tabName !== "events");
   }
 
   function formatServiceChoice(choice) {
@@ -189,6 +192,10 @@
     document.getElementById("kpi-rsvps-new").textContent = String(newRsvps);
     document.getElementById("kpi-rsvps-total").textContent = `${state.rsvps.length} total submissions`;
 
+    const newEvents = state.eventRegistrations.filter((r) => r.status === "new").length;
+    document.getElementById("kpi-events-new").textContent = String(newEvents);
+    document.getElementById("kpi-events-total").textContent = `${state.eventRegistrations.length} total registrations`;
+
     // Counts & Bell Badge
     const alertBadgeTotal = Math.max(unreadCount, today.length);
     bellBadge.textContent = String(alertBadgeTotal);
@@ -196,6 +203,7 @@
     document.getElementById("tab-count-alerts").textContent = String(alertBadgeTotal);
     document.getElementById("tab-count-members").textContent = String(state.members.length);
     document.getElementById("tab-count-rsvps").textContent = String(state.rsvps.length);
+    document.getElementById("tab-count-events").textContent = String(state.eventRegistrations.length);
 
     // Today's Birthday Spotlight Banner
     const banner = document.getElementById("today-birthday-banner");
@@ -325,6 +333,7 @@
 
     renderMembersTable();
     renderRsvpsTable();
+    renderEventRegistrationsTable();
   }
 
   function renderMembersTable() {
@@ -441,6 +450,76 @@
       .join("");
   }
 
+  function updateEventFilterOptions() {
+    const select = document.getElementById("event-name-filter");
+    if (!select) return;
+    const current = select.value || "all";
+    const names = Array.from(new Set(state.knownEvents)).sort((a, b) => a.localeCompare(b));
+    select.innerHTML = `<option value="all">All Events</option>${names
+      .map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+      .join("")}`;
+    select.value = names.includes(current) ? current : "all";
+  }
+
+  function renderEventRegistrationsTable() {
+    const tbody = document.getElementById("events-table-body");
+    if (!tbody) return;
+    if (!state.eventRegistrations || state.eventRegistrations.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No event registrations yet.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = state.eventRegistrations
+      .map((r) => {
+        const created = r.created_at ? String(r.created_at).slice(0, 10) : "—";
+        const digits = String(r.phone || "").replace(/[^\d]/g, "");
+        const waReply = digits
+          ? `https://wa.me/${digits}?text=${encodeURIComponent(
+              `Hello ${r.full_name}! Thank you for registering for ${r.event_name} with Church4All Zimbabwe. We look forward to welcoming you!`
+            )}`
+          : "";
+
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml(created)}</td>
+            <td>
+              <strong>${escapeHtml(r.full_name)}</strong>
+              ${r.date_of_birth ? `<div style="font-size:12px;color:#6b7280;">DOB: ${escapeHtml(r.date_of_birth)}</div>` : ""}
+              ${r.city_area ? `<div style="font-size:12px;color:#6b7280;">Area: ${escapeHtml(r.city_area)}</div>` : ""}
+            </td>
+            <td>
+              <a href="tel:${escapeHtml(r.phone)}" style="font-weight:600;">${escapeHtml(r.phone)}</a>
+              ${r.email ? `<div style="font-size:12px;color:#6b7280;">${escapeHtml(r.email)}</div>` : ""}
+            </td>
+            <td>
+              <strong>${escapeHtml(r.event_name)}</strong>
+              ${r.referral_source ? `<div style="font-size:12px;color:#6b7280;">Referral: ${escapeHtml(r.referral_source)}</div>` : ""}
+              ${r.notes ? `<div style="font-size:12px;color:#6b7280;max-width:260px;">${escapeHtml(r.notes)}</div>` : ""}
+            </td>
+            <td>
+              <select class="admin-select" data-event-reg-status="${escapeHtml(r.id)}" aria-label="Registration status for ${escapeHtml(r.full_name)}">
+                <option value="new" ${r.status === "new" ? "selected" : ""}>New</option>
+                <option value="contacted" ${r.status === "contacted" ? "selected" : ""}>Contacted</option>
+                <option value="attended" ${r.status === "attended" ? "selected" : ""}>Attended</option>
+                <option value="archived" ${r.status === "archived" ? "selected" : ""}>Archived</option>
+              </select>
+            </td>
+            <td>
+              <div class="row-actions">
+                ${
+                  waReply
+                    ? `<a class="btn-sm btn-whatsapp" href="${escapeHtml(waReply)}" target="_blank" rel="noreferrer">WhatsApp</a>`
+                    : ""
+                }
+                <button class="btn-sm btn-danger" type="button" data-delete-event-reg="${escapeHtml(r.id)}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
   function buildMembersQueryString() {
     const params = new URLSearchParams();
     const search = document.getElementById("member-search-input").value.trim();
@@ -471,6 +550,36 @@
     renderRsvpsTable();
   }
 
+  function buildEventsQueryString() {
+    const params = new URLSearchParams();
+    const search = document.getElementById("event-search-input").value.trim();
+    const eventName = document.getElementById("event-name-filter").value;
+    const status = document.getElementById("event-status-filter").value;
+    if (search) params.set("search", search);
+    if (eventName && eventName !== "all") params.set("event", eventName);
+    if (status && status !== "all") params.set("status", status);
+    const qs = params.toString();
+    return qs ? `?${qs}` : "";
+  }
+
+  async function fetchEventRegistrations() {
+    const qs = buildEventsQueryString();
+    const data = await apiFetch(`/api/event-registrations${qs}`);
+    state.eventRegistrations = data.registrations || [];
+    const seen = new Set(state.knownEvents);
+    for (const r of state.eventRegistrations) {
+      if (r.event_name) seen.add(r.event_name);
+    }
+    state.knownEvents = Array.from(seen);
+    updateEventFilterOptions();
+    renderEventRegistrationsTable();
+    document.getElementById("kpi-events-new").textContent = String(
+      state.eventRegistrations.filter((r) => r.status === "new").length
+    );
+    document.getElementById("kpi-events-total").textContent = `${state.eventRegistrations.length} total registrations`;
+    document.getElementById("tab-count-events").textContent = String(state.eventRegistrations.length);
+  }
+
   async function fetchBirthdays() {
     const days = document.getElementById("upcoming-days-select").value || "30";
     const data = await apiFetch(`/api/birthdays?days=${encodeURIComponent(days)}`);
@@ -478,7 +587,7 @@
   }
 
   async function loadAllData() {
-    await Promise.all([fetchMembers(), fetchRsvps(), fetchBirthdays()]);
+    await Promise.all([fetchMembers(), fetchRsvps(), fetchEventRegistrations(), fetchBirthdays()]);
     renderDashboard();
     maybeNotifyBrowserForTodayBirthdays();
   }
@@ -681,6 +790,38 @@
     }
   });
 
+  document.getElementById("events-table-body").addEventListener("change", async (e) => {
+    const select = e.target.closest("[data-event-reg-status]");
+    if (!select) return;
+    const id = select.dataset.eventRegStatus;
+    try {
+      await apiFetch(`/api/event-registrations?id=${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: select.value }),
+      });
+      showToast("Registration status updated.");
+      await fetchEventRegistrations();
+      renderDashboard();
+    } catch (error) {
+      showToast(error.message || "Could not update registration status.");
+    }
+  });
+
+  document.getElementById("events-table-body").addEventListener("click", async (e) => {
+    const delBtn = e.target.closest("[data-delete-event-reg]");
+    if (!delBtn) return;
+    if (!confirm("Delete this event registration?")) return;
+    try {
+      await apiFetch(`/api/event-registrations?id=${encodeURIComponent(delBtn.dataset.deleteEventReg)}`, {
+        method: "DELETE",
+      });
+      showToast("Event registration deleted.");
+      await loadAllData();
+    } catch (error) {
+      showToast(error.message || "Failed to delete event registration.");
+    }
+  });
+
   document.getElementById("notifications-log-container").addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-mark-read]");
     if (!btn) return;
@@ -779,6 +920,26 @@
     }
   });
 
+  document.getElementById("export-events-csv-btn").addEventListener("click", async () => {
+    try {
+      const qs = buildEventsQueryString();
+      const sep = qs ? "&" : "?";
+      const csv = await apiFetch(`/api/event-registrations${qs}${sep}format=csv`);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `church4all-event-registrations-${state.birthdays.todayYmd || "export"}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Event registrations exported to CSV.");
+    } catch (error) {
+      showToast(error.message || "Export failed.");
+    }
+  });
+
   // Filters
   let searchDebounce = null;
   document.getElementById("member-search-input").addEventListener("input", () => {
@@ -788,6 +949,19 @@
   ["member-status-filter", "member-dept-filter", "member-month-filter"].forEach((id) => {
     document.getElementById(id).addEventListener("change", () => {
       fetchMembers().catch((e) => showToast(e.message));
+    });
+  });
+  let eventSearchDebounce = null;
+  document.getElementById("event-search-input").addEventListener("input", () => {
+    clearTimeout(eventSearchDebounce);
+    eventSearchDebounce = setTimeout(
+      () => fetchEventRegistrations().catch((e) => showToast(e.message)),
+      220
+    );
+  });
+  ["event-name-filter", "event-status-filter"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", () => {
+      fetchEventRegistrations().catch((e) => showToast(e.message));
     });
   });
   document.getElementById("rsvp-status-filter").addEventListener("change", () => {

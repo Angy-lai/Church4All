@@ -10,13 +10,16 @@ This project adds a free, serverless backend powered by **Supabase** (PostgreSQL
   - `public.admin_users`: Allowlist of authorized admin accounts linked to `auth.users`.
   - `public.members`: Central directory of church members, visitors, volunteers, and leaders (supports both website RSVPs and manual records added by the admin).
   - `public.rsvps`: Website submissions from `join.html`.
+  - `public.event_registrations`: Event registration submissions from `event-register.html`.
   - `public.birthday_notifications`: Deduplicated daily/7-day birthday alert log (in-app notifications + email status).
   - **Strict Row Level Security (RLS)**: Public/anonymous users have **zero read/write access** to any database table. Only verified admin users can access records.
 - **Serverless API (`api/` for Vercel, `netlify/functions/` for Netlify, shared logic in `backend/`)**:
   - `POST /api/rsvp`: Public endpoint for `join.html` form submissions (validates inputs and saves via server-side service role).
+  - `POST /api/event-register`: Public endpoint for `event-register.html` submissions (saves to `event_registrations` and syncs the registrant into `members`).
   - `GET / POST /api/auth`: Admin login & session verification (checks Supabase Auth + `admin_users`).
   - `GET / POST / PATCH / DELETE /api/members`: Admin-only member directory CRUD, search/month filtering, and CSV export.
   - `GET / PATCH / DELETE /api/rsvps`: Admin-only RSVP management.
+  - `GET / PATCH / DELETE /api/event-registrations`: Admin-only event registration management, filtering, and CSV export.
   - `GET / POST / PATCH /api/birthdays`: Admin-only birthday dashboard, notification bell feed, and manual alert trigger.
   - `GET / POST /api/cron-birthdays`: Automated daily cron job (`06:00 UTC` / `08:00 Harare CAT`) that records birthday alerts and sends email digests.
 - **Admin Portal (`admin.html`)**:

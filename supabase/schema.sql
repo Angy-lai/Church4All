@@ -125,6 +125,38 @@ create trigger trg_rsvps_updated_at
   for each row execute function public.set_updated_at();
 
 -- -----------------------------------------------------------------------------
+-- 4b. Event Registrations Submissions
+-- -----------------------------------------------------------------------------
+create table if not exists public.event_registrations (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid references public.members(id) on delete set null,
+  event_name text not null check (char_length(trim(event_name)) >= 2),
+  full_name text not null check (char_length(trim(full_name)) >= 2),
+  date_of_birth date,
+  city_area text,
+  phone text not null check (char_length(trim(phone)) >= 5),
+  email text,
+  referral_source text,
+  notes text,
+  status text not null default 'new'
+    check (status in ('new', 'contacted', 'attended', 'archived')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_event_reg_event_created
+  on public.event_registrations (event_name, created_at desc);
+create index if not exists idx_event_reg_status_created
+  on public.event_registrations (status, created_at desc);
+create index if not exists idx_event_reg_member_id
+  on public.event_registrations (member_id);
+
+drop trigger if exists trg_event_registrations_updated_at on public.event_registrations;
+create trigger trg_event_registrations_updated_at
+  before update on public.event_registrations
+  for each row execute function public.set_updated_at();
+
+-- -----------------------------------------------------------------------------
 -- 5. Birthday Notifications Log (In-App Bell + Email Digest Deduplication)
 -- -----------------------------------------------------------------------------
 create table if not exists public.birthday_notifications (
@@ -150,18 +182,21 @@ create index if not exists idx_bday_notif_unread
 alter table public.admin_users enable row level security;
 alter table public.members enable row level security;
 alter table public.rsvps enable row level security;
+alter table public.event_registrations enable row level security;
 alter table public.birthday_notifications enable row level security;
 
 -- Revoke all public/anonymous access to every table
 revoke all on public.admin_users from anon, public;
 revoke all on public.members from anon, public;
 revoke all on public.rsvps from anon, public;
+revoke all on public.event_registrations from anon, public;
 revoke all on public.birthday_notifications from anon, public;
 
 grant select on public.admin_users to authenticated;
 grant select, insert, update, delete on public.admin_users to service_role;
 grant select, insert, update, delete on public.members to authenticated, service_role;
 grant select, insert, update, delete on public.rsvps to authenticated, service_role;
+grant select, insert, update, delete on public.event_registrations to authenticated, service_role;
 grant select, insert, update, delete on public.birthday_notifications to authenticated, service_role;
 
 -- Admin Users Policies
@@ -224,6 +259,33 @@ create policy "Admins can update rsvps"
 
 create policy "Admins can delete rsvps"
   on public.rsvps for delete
+  to authenticated
+  using ((select private.is_admin()));
+
+-- Event Registrations Policies
+drop policy if exists "Admins can select event registrations" on public.event_registrations;
+drop policy if exists "Admins can insert event registrations" on public.event_registrations;
+drop policy if exists "Admins can update event registrations" on public.event_registrations;
+drop policy if exists "Admins can delete event registrations" on public.event_registrations;
+
+create policy "Admins can select event registrations"
+  on public.event_registrations for select
+  to authenticated
+  using ((select private.is_admin()));
+
+create policy "Admins can insert event registrations"
+  on public.event_registrations for insert
+  to authenticated
+  with check ((select private.is_admin()));
+
+create policy "Admins can update event registrations"
+  on public.event_registrations for update
+  to authenticated
+  using ((select private.is_admin()))
+  with check ((select private.is_admin()));
+
+create policy "Admins can delete event registrations"
+  on public.event_registrations for delete
   to authenticated
   using ((select private.is_admin()));
 

@@ -43,7 +43,7 @@
         <p class="eyebrow eyebrow-light"><span class="gold-dot"></span> Restricted Access</p>
         <h1>Admin Portal</h1>
         <p class="admin-login-subtitle">
-          Sign in with your Church4All administrator account to manage member records, RSVPs, and birthday notifications.
+          Sign in with your Church4All administrator account to manage member records, RSVPs, event registrations, and birthday notifications.
         </p>
 
         <form class="connect-form" id="admin-login-form">
@@ -98,6 +98,11 @@
           <div class="kpi-value" id="kpi-rsvps-new">0</div>
           <div class="kpi-sub" id="kpi-rsvps-total">Awaiting follow-up</div>
         </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Event Regs</div>
+          <div class="kpi-value" id="kpi-events-new">0</div>
+          <div class="kpi-sub" id="kpi-events-total">0 total registrations</div>
+        </article>
       </div>
 
       <!-- Today's Birthdays Spotlight -->
@@ -116,6 +121,9 @@
         </button>
         <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="rsvps">
           📩 Website RSVPs <span class="tab-count" id="tab-count-rsvps">0</span>
+        </button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="events">
+          🎟 Event Registrations <span class="tab-count" id="tab-count-events">0</span>
         </button>
       </div>
 
@@ -234,6 +242,44 @@
               </tr>
             </thead>
             <tbody id="rsvps-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Event Registrations -->
+      <div class="admin-panel hidden" id="panel-events">
+        <div class="panel-toolbar">
+          <div class="filter-group">
+            <input class="admin-input" id="event-search-input" type="search" placeholder="Search name, phone, email, event...">
+            <select class="admin-select" id="event-name-filter" aria-label="Filter registrations by event">
+              <option value="all">All Events</option>
+            </select>
+            <select class="admin-select" id="event-status-filter" aria-label="Filter registrations by status">
+              <option value="all">All Statuses</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="attended">Attended</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+          <div class="row-actions">
+            <button class="btn-sm btn-ghost" id="export-events-csv-btn" type="button">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Registered</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Event &amp; Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="events-table-body"></tbody>
           </table>
         </div>
       </div>
